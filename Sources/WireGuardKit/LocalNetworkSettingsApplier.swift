@@ -431,17 +431,78 @@ public final class PacketFilter {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    /// Rules for applications launched with a restriction group: they may only use the network through the utun
-    /// interface, and only while their required tunnel has a live handshake.
+    /// Restricted groups can use only destinations routed to their required tunnel, only on the shared utun,
+    /// and only while that tunnel has a live handshake. Longest-prefix rules match the packet router.
     public static func appRules(restrictions: [(gid: UInt32, tunnelName: String)], interfaceName: String?,
-                                connectedTunnels: Set<String>) -> [String] {
+                                connectedTunnels: Set<String>, configuration: MultiTunnelConfiguration?,
+                                dynamicRoutes: [String: RoutingDestination]) -> [String] {
+        var candidates = [(network: IPAddressRange, destination: RoutingDestination,
+                           priority: Int, isExplicit: Bool, order: Int)]()
+        if let configuration = configuration {
+            for (index, rule) in configuration.routing.networkRules.enumerated() {
+                candidates.append((rule.network, rule.destination, rule.priority, true, index))
+            }
+            var order = configuration.routing.networkRules.count
+            for (tunnelID, tunnel) in configuration.tunnels {
+                for peer in tunnel.peers {
+                    for network in peer.allowedIPs {
+                        candidates.append((network, .tunnel(tunnelID), Int.min, false, order))
+                        order += 1
+                    }
+                }
+            }
+        }
+        for (index, key) in dynamicRoutes.keys.sorted().enumerated() {
+            guard let destination = dynamicRoutes[key], let network = IPAddressRange(from: key) else { continue }
+            candidates.append((network, destination, Int.max, true, Int.max - dynamicRoutes.count + index))
+        }
+        let sortedCandidates = candidates.sorted { lhs, rhs in
+            if lhs.network.networkPrefixLength != rhs.network.networkPrefixLength {
+                return lhs.network.networkPrefixLength > rhs.network.networkPrefixLength
+            }
+            if lhs.priority != rhs.priority {
+                return lhs.priority > rhs.priority
+            }
+            if lhs.isExplicit != rhs.isExplicit {
+                return lhs.isExplicit && !rhs.isExplicit
+            }
+            return lhs.order < rhs.order
+        }
+
         var lines = [String]()
-        for gid in Set(restrictions.map { $0.gid }).sorted() {
+        for gid in Set(restrictions.map({ $0.gid })).sorted() {
             let tunnels = Set(restrictions.filter { $0.gid == gid }.map { $0.tunnelName })
-            if let interfaceName = interfaceName, !tunnels.isDisjoint(with: connectedTunnels) {
-                lines.append("block return out quick on ! \(interfaceName) proto { tcp udp } group \(gid)")
-            } else {
+            guard let interfaceName = interfaceName, let configuration = configuration,
+                  !tunnels.isDisjoint(with: connectedTunnels) else {
                 lines.append("block return out quick proto { tcp udp } group \(gid)")
+                continue
+            }
+
+            lines.append("block return out quick on ! \(interfaceName) proto { tcp udp } group \(gid)")
+            lines.append("pass out quick on \(interfaceName) proto { tcp udp } to \(DNSProxy.address)/32 group \(gid) no state")
+            var seen = Set<String>()
+            for candidate in sortedCandidates {
+                let network = candidate.network.stringRepresentation
+                guard seen.insert(network).inserted else { continue }
+                let isAllowed: Bool
+                switch candidate.destination {
+                case .direct:
+                    isAllowed = false
+                case .tunnel(let tunnelID):
+                    isAllowed = tunnels.contains(tunnelID)
+                }
+                if isAllowed {
+                    lines.append("pass out quick on \(interfaceName) proto { tcp udp } to \(network) group \(gid) no state")
+                } else {
+                    lines.append("block return out quick on \(interfaceName) proto { tcp udp } to \(network) group \(gid)")
+                }
+            }
+            var defaultIsAllowed = false
+            if case .tunnel(let tunnelID) = configuration.routing.defaultDestination {
+                defaultIsAllowed = tunnels.contains(tunnelID)
+            }
+            if !defaultIsAllowed {
+                lines.append("block return out quick on \(interfaceName) proto { tcp udp } group \(gid)")
             }
         }
         return lines

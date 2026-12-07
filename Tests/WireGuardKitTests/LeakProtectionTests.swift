@@ -71,15 +71,49 @@ final class LeakProtectionTests: XCTestCase {
         XCTAssertNil(PacketFilter.compose(tunnel: nil, lockdown: false, appRules: []))
     }
 
-    func testRestrictedAppIsBlockedUntilItsTunnelIsConnected() {
+    func testRestrictedAppIsBlockedUntilItsTunnelIsConnected() throws {
         let restrictions = [(gid: UInt32(7300), tunnelName: "a"), (gid: UInt32(7301), tunnelName: "b")]
-        let noTunnel = PacketFilter.appRules(restrictions: restrictions, interfaceName: nil, connectedTunnels: [])
-        let onlyA = PacketFilter.appRules(restrictions: restrictions, interfaceName: "utun9", connectedTunnels: ["a"])
+        let configuration = try makeConfiguration(routing: MultiTunnelRoutingConfiguration())
+        let noTunnel = PacketFilter.appRules(restrictions: restrictions, interfaceName: nil, connectedTunnels: [],
+                                             configuration: configuration, dynamicRoutes: [:])
+        let onlyA = PacketFilter.appRules(restrictions: restrictions, interfaceName: "utun9", connectedTunnels: ["a"],
+                                          configuration: configuration, dynamicRoutes: [:])
 
         XCTAssertEqual(noTunnel, ["block return out quick proto { tcp udp } group 7300",
                                   "block return out quick proto { tcp udp } group 7301"])
-        XCTAssertEqual(onlyA, ["block return out quick on ! utun9 proto { tcp udp } group 7300",
-                               "block return out quick proto { tcp udp } group 7301"])
+        XCTAssertTrue(onlyA.contains("block return out quick on ! utun9 proto { tcp udp } group 7300"))
+        XCTAssertTrue(onlyA.contains("pass out quick on utun9 proto { tcp udp } to 10.1.0.0/24 group 7300 no state"))
+        XCTAssertTrue(onlyA.contains("block return out quick on utun9 proto { tcp udp } group 7300"))
+        XCTAssertTrue(onlyA.contains("block return out quick proto { tcp udp } group 7301"))
+    }
+
+    func testRestrictedAppCannotUseAnotherTunnelOnTheSharedInterface() throws {
+        let routing = MultiTunnelRoutingConfiguration(
+            defaultDestination: .tunnel("a"),
+            networkRules: [
+                NetworkRoutingRule(network: IPAddressRange(from: "10.0.0.0/8")!, destination: .tunnel("b")),
+                NetworkRoutingRule(network: IPAddressRange(from: "10.20.0.0/16")!, destination: .tunnel("a"))
+            ])
+        let rules = PacketFilter.appRules(
+            restrictions: [(gid: 7301, tunnelName: "b")], interfaceName: "utun9", connectedTunnels: ["a", "b"],
+            configuration: try makeConfiguration(routing: routing), dynamicRoutes: [:])
+
+        let moreSpecificOtherTunnel = "block return out quick on utun9 proto { tcp udp } to 10.20.0.0/16 group 7301"
+        let selectedTunnel = "pass out quick on utun9 proto { tcp udp } to 10.0.0.0/8 group 7301 no state"
+        let defaultOtherTunnel = "block return out quick on utun9 proto { tcp udp } group 7301"
+        XCTAssertLessThan(rules.firstIndex(of: moreSpecificOtherTunnel)!, rules.firstIndex(of: selectedTunnel)!)
+        XCTAssertLessThan(rules.firstIndex(of: selectedTunnel)!, rules.firstIndex(of: defaultOtherTunnel)!)
+    }
+
+    func testRestrictedAppRulesFollowDynamicDNSRoutes() throws {
+        let configuration = try makeConfiguration(routing: MultiTunnelRoutingConfiguration())
+        let rules = PacketFilter.appRules(
+            restrictions: [(gid: 7301, tunnelName: "b")], interfaceName: "utun9", connectedTunnels: ["a", "b"],
+            configuration: configuration,
+            dynamicRoutes: ["203.0.113.40/32": .tunnel("a"), "203.0.113.50/32": .tunnel("b")])
+
+        XCTAssertTrue(rules.contains("block return out quick on utun9 proto { tcp udp } to 203.0.113.40/32 group 7301"))
+        XCTAssertTrue(rules.contains("pass out quick on utun9 proto { tcp udp } to 203.0.113.50/32 group 7301 no state"))
     }
 
     func testAppRulesPrecedeDirectPassesAndSurviveWithoutTunnel() throws {
@@ -123,10 +157,8 @@ final class LeakProtectionTests: XCTestCase {
         }
     }
 
-    private func makeSettings(routing: MultiTunnelRoutingConfiguration,
-                              directDNSServers: [DNSServer] = []) throws -> NEPacketTunnelNetworkSettings {
+    private func makeConfiguration(routing: MultiTunnelRoutingConfiguration) throws -> MultiTunnelConfiguration {
         var tunnels = [String: TunnelConfiguration]()
-        var generators = [String: PacketTunnelSettingsGenerator]()
         for (index, id) in ["a", "b"].enumerated() {
             var interface = InterfaceConfiguration(privateKey: PrivateKey())
             interface.addresses = [IPAddressRange(from: "10.\(index + 1).0.2/32")!]
@@ -134,10 +166,15 @@ final class LeakProtectionTests: XCTestCase {
             var peer = PeerConfiguration(publicKey: PrivateKey().publicKey)
             peer.allowedIPs = [IPAddressRange(from: "10.\(index + 1).0.0/24")!]
             peer.endpoint = Endpoint(from: "203.0.113.\(10 + index):51820")
-            let tunnel = TunnelConfiguration(name: id, interface: interface, peers: [peer])
-            tunnels[id] = tunnel
+            tunnels[id] = TunnelConfiguration(name: id, interface: interface, peers: [peer])
         }
-        let configuration = try MultiTunnelConfiguration(tunnels: tunnels, routing: routing).addingRoutingAllowedIPs()
+        return try MultiTunnelConfiguration(tunnels: tunnels, routing: routing).addingRoutingAllowedIPs()
+    }
+
+    private func makeSettings(routing: MultiTunnelRoutingConfiguration,
+                              directDNSServers: [DNSServer] = []) throws -> NEPacketTunnelNetworkSettings {
+        let configuration = try makeConfiguration(routing: routing)
+        var generators = [String: PacketTunnelSettingsGenerator]()
         for (id, tunnel) in configuration.tunnels {
             generators[id] = PacketTunnelSettingsGenerator(tunnelConfiguration: tunnel,
                                                            resolvedEndpoints: tunnel.peers.map { $0.endpoint })

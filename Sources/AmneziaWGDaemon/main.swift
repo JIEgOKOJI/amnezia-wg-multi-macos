@@ -73,6 +73,8 @@ final class DaemonServer {
     private var isStarting = false
     private var restrictions = AppRestrictionStore.load()
     private var connectedTunnels = Set<String>()
+    private var activeConfiguration: MultiTunnelConfiguration?
+    private var dynamicRoutes = [String: RoutingDestination]()
     private var monitorTimer: DispatchSourceTimer?
     private var launchedProcesses = Set<Process>()
 
@@ -283,11 +285,15 @@ final class DaemonServer {
                     self.isStarting = false
                     if let error = error {
                         self.adapter = nil
+                        self.activeConfiguration = nil
+                        self.dynamicRoutes = [:]
                         self.transport?.closeAndWait()
                         self.transport = nil
                         self.lockdownIfActive()
                         completion(error)
                     } else {
+                        self.activeConfiguration = configuration
+                        self.dynamicRoutes = [:]
                         try? PacketFilter.shared.setLockdown(false)
                         adapter.ensurePersistentKeepalive(seconds: 25, forTunnels: Set(configuration.tunnels.keys))
                         self.refreshConnectedTunnels()
@@ -299,6 +305,8 @@ final class DaemonServer {
             transport?.closeAndWait()
             transport = nil
             adapter = nil
+            activeConfiguration = nil
+            dynamicRoutes = [:]
             lockdownIfActive()
             completion(error)
         }
@@ -317,6 +325,8 @@ final class DaemonServer {
 
     private func stopTunnel(completion: @escaping (Error?) -> Void) {
         connectedTunnels = []
+        activeConfiguration = nil
+        dynamicRoutes = [:]
         applyAppRules()
         guard let adapter = adapter else {
             transport?.closeAndWait()
@@ -379,7 +389,9 @@ final class DaemonServer {
                 restriction.groupID.map { (gid: $0, tunnelName: restriction.tunnelName) }
             },
             interfaceName: transport?.interfaceName,
-            connectedTunnels: connectedTunnels)
+            connectedTunnels: connectedTunnels,
+            configuration: activeConfiguration,
+            dynamicRoutes: dynamicRoutes)
         do {
             try PacketFilter.shared.setAppRules(rules)
         } catch {
@@ -404,6 +416,13 @@ final class DaemonServer {
                 applyAppRules()
             }
             return
+        }
+        adapter.getDynamicRoutes { [weak self] routes in
+            self?.queue.async {
+                guard let self = self, self.adapter === adapter, self.dynamicRoutes != routes else { return }
+                self.dynamicRoutes = routes
+                self.applyAppRules()
+            }
         }
         adapter.connectedTunnels { [weak self] connected in
             self?.queue.async {

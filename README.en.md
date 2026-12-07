@@ -148,7 +148,7 @@ The **Default DNS** field accepts a comma-separated server list. The adjacent se
 2. Add an `.app`, select its required tunnel, and save.
 3. Start it with **Launch** or its shortcut in `~/Applications/AmneziaWG`.
 
-The daemon assigns a separate group to the process, inherited by its children. `pf` allows that traffic only through the tunnel and only while its handshake is fresh.
+The daemon assigns a separate group to the process, inherited by its children. `pf` allows the group to reach only addresses routed through its assigned tunnel, and only while that tunnel has a fresh handshake. If the global default route uses another tunnel, that default is blocked for the restricted app: it cannot use another backend through the shared `utun`. Dynamic domain routes are enforced in the same way as static routes.
 
 Limitations: the app must be started through AmneziaWG; system-launched XPC services, the system resolver, and ICMP may not be covered. In particular, a browser's networking processes may be started separately by the system.
 

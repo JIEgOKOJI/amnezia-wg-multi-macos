@@ -156,6 +156,18 @@ public final class MultiWireGuardAdapter {
         }
     }
 
+    public func getDynamicRoutes(completionHandler: @escaping ([String: RoutingDestination]) -> Void) {
+        workQueue.async {
+            var result = [String: RoutingDestination]()
+            for route in self.router?.activeRoutes() ?? [] {
+                let prefixLength: UInt8 = route.address is IPv4Address ? 32 : 128
+                let network = IPAddressRange(address: route.address, networkPrefixLength: prefixLength)
+                result[network.stringRepresentation] = route.destination
+            }
+            completionHandler(result)
+        }
+    }
+
     /// Keeps handshakes live without traffic so per-tunnel status and app restrictions reflect connectivity.
     public func ensurePersistentKeepalive(seconds: UInt16, forTunnels tunnelIDs: Set<String>) {
         workQueue.async {
