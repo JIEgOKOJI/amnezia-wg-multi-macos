@@ -34,6 +34,7 @@ xcuserdata
 # Swift Package Manager
 .swiftpm
 .build/
+.serena/
 
 # Fastlane
 *.app.dSYM.zip

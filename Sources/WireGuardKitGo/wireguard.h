@@ -11,8 +11,11 @@
 #include <stdbool.h>
 
 typedef void(*logger_fn_t)(void *context, int level, const char *msg);
+typedef void(*wg_packet_callback_t)(int32_t handle, const void *packet, int32_t length, void *context);
 extern void wgSetLogger(void *context, logger_fn_t logger_fn);
 extern int wgTurnOn(const char *settings, int32_t tun_fd);
+extern int wgTurnOnVirtual(const char *settings, wg_packet_callback_t callback, void *context);
+extern int32_t wgWritePacket(int32_t handle, const void *packet, int32_t length);
 extern void wgTurnOff(int handle);
 extern int64_t wgSetConfig(int handle, const char *settings);
 extern char *wgGetConfig(int handle);

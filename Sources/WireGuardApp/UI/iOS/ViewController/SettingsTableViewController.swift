@@ -11,6 +11,7 @@ class SettingsTableViewController: UITableViewController {
         case goBackendVersion
         case exportZipArchive
         case viewLog
+        case routingProfile
 
         var localizedUIString: String {
             switch self {
@@ -18,6 +19,7 @@ class SettingsTableViewController: UITableViewController {
             case .goBackendVersion: return tr("settingsVersionKeyWireGuardGoBackend")
             case .exportZipArchive: return tr("settingsExportZipButtonTitle")
             case .viewLog: return tr("settingsViewLogButtonTitle")
+            case .routingProfile: return tr("routingProfileTitle")
             }
         }
     }
@@ -25,7 +27,8 @@ class SettingsTableViewController: UITableViewController {
     let settingsFieldsBySection: [[SettingsFields]] = [
         [.iosAppVersion, .goBackendVersion],
         [.exportZipArchive],
-        [.viewLog]
+        [.viewLog],
+        [.routingProfile]
     ]
 
     let tunnelsManager: TunnelsManager?
@@ -132,6 +135,8 @@ extension SettingsTableViewController {
             return tr("settingsSectionTitleExportConfigurations")
         case 2:
             return tr("settingsSectionTitleTunnelLog")
+        case 3:
+            return tr("routingProfileTitle")
         default:
             return nil
         }
@@ -166,6 +171,14 @@ extension SettingsTableViewController {
             cell.buttonText = field.localizedUIString
             cell.onTapped = { [weak self] in
                 self?.presentLogView()
+            }
+            return cell
+        } else if field == .routingProfile {
+            let cell: ButtonCell = tableView.dequeueReusableCell(for: indexPath)
+            cell.buttonText = field.localizedUIString
+            cell.onTapped = { [weak self] in
+                guard let self = self, let manager = self.tunnelsManager else { return }
+                self.navigationController?.pushViewController(RoutingProfileTableViewController(tunnelsManager: manager), animated: true)
             }
             return cell
         }

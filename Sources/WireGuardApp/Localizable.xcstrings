@@ -1,9 +1,201 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@" : {
-
+    "routingProfileDefaultDNS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default DNS servers and VPN interface"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNS-серверы по умолчанию и VPN-интерфейс"
+          }
+        }
+      }
     },
+    "multiTunnelConnected" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Connected (fresh handshake)" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Подключён (свежий handshake)" } }
+      }
+    },
+    "multiTunnelNoHandshake" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No fresh handshake" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Нет свежего handshake" } }
+      }
+    },
+    "multiTunnelConnectedCount (%d/%d)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d/%d connected" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Подключено: %d/%d" } }
+      }
+    },
+    "routingProfileTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multi-tunnel routing"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршрутизация нескольких туннелей"
+          }
+        }
+      }
+    },
+    "routingProfileTunnels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active tunnels"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активные туннели"
+          }
+        }
+      }
+    },
+    "routingProfileDefaultRoute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default route"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршрут по умолчанию"
+          }
+        }
+      }
+    },
+    "routingProfileNetworks" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Networks and subnets"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сети и подсети"
+          }
+        }
+      }
+    },
+    "routingProfileDomains" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domain routes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршруты доменов"
+          }
+        }
+      }
+    },
+    "routingProfileDNS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNS rules"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила DNS"
+          }
+        }
+      }
+    },
+    "routingProfileSaveActivate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save and activate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить и активировать"
+          }
+        }
+      }
+    },
+    "routingProfileNoTunnels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select at least one tunnel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите хотя бы один туннель."
+          }
+        }
+      }
+    },
+    "routingProfileInvalidRule (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid rule: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Некорректное правило: %@"
+          }
+        }
+      }
+    },
+    "routingProfileInvalidTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid routing profile"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Некорректный профиль маршрутизации"
+          }
+        }
+      }
+    },
+    "%@" : {},
     "actionCancel" : {
       "extractionState" : "migrated",
       "localizations" : {
@@ -33469,6 +33661,374 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等待握手…"
+          }
+        }
+      }
+    },
+    "recoverMenuItem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Internet…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить интернет…"
+          }
+        }
+      }
+    },
+    "recoverConfirmTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore internet access?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить доступ в интернет?"
+          }
+        }
+      }
+    },
+    "recoverConfirmMessage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All tunnels will be turned off, the kill switch removed and routes and DNS returned to the system settings. Restricted applications stay without network until their tunnel is connected again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все туннели будут отключены, блокировка трафика снята, маршруты и DNS возвращены к системным. Приложения с ограничением останутся без сети, пока их туннель снова не подключится."
+          }
+        }
+      }
+    },
+    "recoverConfirmButton" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить"
+          }
+        }
+      }
+    },
+    "recoverDoneTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet access restored"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ в интернет восстановлен"
+          }
+        }
+      }
+    },
+    "recoverDoneMessage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnels are off and traffic goes directly. Turn a tunnel on again when you are ready."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Туннели отключены, трафик идёт напрямую. Включите туннель снова, когда будете готовы."
+          }
+        }
+      }
+    },
+    "recoverFailedTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel service does not respond"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Служба туннелей не отвечает"
+          }
+        }
+      }
+    },
+    "recoverFailedMessage (%@ %@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\n\nRun this command in Terminal to restore the network:\n%2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\n\nЧтобы восстановить сеть, выполните в Терминале команду:\n%2$@"
+          }
+        }
+      }
+    },
+    "recoverCopyCommand" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Command"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать команду"
+          }
+        }
+      }
+    },
+    "appRestrictionsTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application Restrictions"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ограничение приложений"
+          }
+        }
+      }
+    },
+    "appRestrictionsExplanation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applications in this list can use the network only through the selected tunnel and only while it is connected; otherwise their connections are blocked. The restriction applies when the application is started from AmneziaWG (the Launch button or the launchers in ~/Applications/AmneziaWG) and covers all of its subprocesses. Quit the application before launching it this way."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения из списка получают сеть только через выбранный туннель и только пока он подключён, иначе их соединения блокируются. Ограничение действует, если приложение запущено из AmneziaWG (кнопка «Запустить» или ярлыки в ~/Applications/AmneziaWG), и распространяется на все его подпроцессы. Перед таким запуском закройте приложение."
+          }
+        }
+      }
+    },
+    "appRestrictionsAdd" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Application…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить приложение…"
+          }
+        }
+      }
+    },
+    "appRestrictionsShowLaunchers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Launchers"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать ярлыки"
+          }
+        }
+      }
+    },
+    "appRestrictionsLoading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка…"
+          }
+        }
+      }
+    },
+    "appRestrictionsSaving" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранение…"
+          }
+        }
+      }
+    },
+    "appRestrictionsEmpty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No restricted applications"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет ограниченных приложений"
+          }
+        }
+      }
+    },
+    "appRestrictionsRequires" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "requires"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "требует"
+          }
+        }
+      }
+    },
+    "appRestrictionsLaunch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запустить"
+          }
+        }
+      }
+    },
+    "appRestrictionsRemove" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "appRestrictionsSaveFirst" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the list first"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала сохраните список"
+          }
+        }
+      }
+    },
+    "appRestrictionsNotAnApp (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is not an application"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — не приложение"
+          }
+        }
+      }
+    },
+    "appRestrictionsLaunched (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ launched with the network restriction"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ запущено с ограничением сети"
+          }
+        }
+      }
+    },
+    "appRestrictionsLaunchersFailed (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restrictions are saved, but launchers could not be created: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ограничения сохранены, но ярлыки создать не удалось: %@"
           }
         }
       }

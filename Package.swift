@@ -10,7 +10,8 @@ let package = Package(
         .iOS(.v15)
     ],
     products: [
-        .library(name: "WireGuardKit", targets: ["WireGuardKit"])
+        .library(name: "WireGuardKit", targets: ["WireGuardKit"]),
+        .executable(name: "AmneziaWGDaemon", targets: ["AmneziaWGDaemon"])
     ],
     dependencies: [],
     targets: [
@@ -40,6 +41,10 @@ let package = Package(
                 .linkedLibrary("wg-go"),
                 .linkedLibrary("resolv")
             ]
+        ),
+        .executableTarget(
+            name: "AmneziaWGDaemon",
+            dependencies: ["WireGuardKit"]
         ),
         .testTarget(
             name: "WireGuardKitTests",

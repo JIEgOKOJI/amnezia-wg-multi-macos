@@ -24,6 +24,9 @@ public enum WireGuardAdapterError: Error {
 
     /// Failure to start WireGuard backend.
     case startWireGuardBackend(Int32)
+
+    /// Failure to construct a valid multi-tunnel configuration.
+    case invalidConfiguration(Error)
 }
 
 /// Enum representing internal state of the `WireGuardAdapter`

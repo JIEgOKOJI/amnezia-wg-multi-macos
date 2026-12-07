@@ -81,7 +81,10 @@ extension ManageTunnelsRootViewController: TunnelsListTableViewControllerDelegat
         assert(!tunnelIndices.isEmpty)
         if tunnelIndices.count == 1 {
             let tunnel = tunnelsManager.tunnel(at: tunnelIndices.first!)
-            if tunnel.isTunnelAvailableToUser {
+            if tunnel.isMultiTunnelProfile {
+                setTunnelDetailContentVC(MultiTunnelDetailViewController(tunnelsManager: tunnelsManager, tunnel: tunnel))
+                self.tunnelDetailVC = nil
+            } else if tunnel.isTunnelAvailableToUser {
                 let tunnelDetailVC = TunnelDetailTableViewController(tunnelsManager: tunnelsManager, tunnel: tunnel)
                 setTunnelDetailContentVC(tunnelDetailVC)
                 self.tunnelDetailVC = tunnelDetailVC

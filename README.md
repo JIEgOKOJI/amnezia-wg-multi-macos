@@ -1,99 +1,216 @@
-# [WireGuard](https://www.wireguard.com/) for iOS and macOS
+# AmneziaWG Multi для macOS
 
-This project contains an application for iOS and for macOS, as well as many components shared between the two of them. You may toggle between the two platforms by selecting the target from within Xcode.
+[English version](README.en.md)
 
-## Building
+Модификация [AmneziaWG Apple](https://github.com/amnezia-vpn/amneziawg-apple) с несколькими одновременно работающими туннелями, раздельной маршрутизацией сетей и доменов, правилами DNS и kill switch.
 
-- Clone this repo:
+Основной сценарий — **macOS 12 или новее**. На macOS туннели обслуживает локальный root-демон: он создаёт виртуальный `utun`, маршруты, DNS-правила и правила `pf`. Поэтому для этой сборки **не нужны платный Apple Developer Program и Network Extensions capability**.
 
+> Это неофициальная модификация. Установщик меняет системные сетевые настройки и устанавливает LaunchDaemon. Перед установкой проверьте исходный код и сохраните резервные копии важных конфигураций.
+
+## Возможности
+
+- Несколько AmneziaWG/WireGuard-туннелей в одном составном профиле.
+- Маршрут по умолчанию через выбранный туннель или напрямую (`direct`).
+- Правила для IPv4/IPv6-сетей и подсетей.
+- Правила для точных доменов и доменов с поддоменами.
+- Отдельные DNS-серверы и маршрут DNS-запросов для выбранных доменов.
+- Общий список DNS-серверов и выбор интерфейса для остальных запросов.
+- Статус каждого backend по свежему handshake и счётчик `Подключено: X/Y`.
+- Просмотр настроек всех туннелей составного профиля.
+- Kill switch на `pf`, включая IPv6, без изменения `/etc/pf.conf`.
+- Автоматическое восстановление активного профиля после перезапуска демона или компьютера.
+- Аварийное восстановление сети из меню приложения.
+- Ограничение выбранных приложений: запуск только через назначенный туннель.
+
+## Быстрая установка
+
+Требования:
+
+- macOS 12+;
+- полный Xcode, не только Command Line Tools;
+- Go и стандартные инструменты разработчика macOS;
+- SSH-доступ к GitHub только для клонирования через SSH.
+
+Если Xcode уже установлен, но не выбран:
+
+```bash
+sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+sudo xcodebuild -license accept
 ```
-$ git clone https://git.zx2c4.com/wireguard-apple
-$ cd wireguard-apple
+
+Установка Go через Homebrew:
+
+```bash
+brew install go
 ```
 
-- Rename and populate developer team ID file:
+Клонирование и установка:
 
-```
-$ cp Sources/WireGuardApp/Config/Developer.xcconfig.template Sources/WireGuardApp/Config/Developer.xcconfig
-$ vim Sources/WireGuardApp/Config/Developer.xcconfig
-```
-
-- Install swiftlint and go 1.19:
-
-```
-$ brew install swiftlint go
+```bash
+git clone git@github.com:JIEgOKOJI/amnezia-wg-multi-macos.git
+cd amnezia-wg-multi-macos
+./Scripts/install-macos.sh
 ```
 
-- Open project in Xcode:
+Скрипт:
 
+1. Проверяет Xcode, Go и необходимые утилиты.
+2. Собирает Go backend, приложение и `AmneziaWGDaemon`.
+3. Подписывает компоненты ad-hoc.
+4. Запрашивает подтверждение и права администратора через `sudo`.
+5. Останавливает активный профиль старой версии.
+6. Сохраняет прежнее приложение как `/Applications/AmneziaWG.backup-<дата-время>.app`.
+7. Устанавливает приложение и LaunchDaemon `org.amnezia.awg.multi-daemon`.
+8. Запускает приложение. После установки выберите профиль и нажмите **«Подключить»**.
+
+Полезные варианты:
+
+```bash
+# Только сборка и подпись, без установки и изменения сети
+./Scripts/install-macos.sh --build-only
+
+# Установка без вопроса о замене приложения; sudo всё равно может запросить пароль
+./Scripts/install-macos.sh --yes
 ```
-$ open WireGuard.xcodeproj
+
+По умолчанию используются bundle ID `org.amnezia.awg.multi` и App Group `group.org.amnezia.awg.multi`. Их можно изменить для локальной сборки:
+
+```bash
+APP_ID=org.example.multivpn APP_GROUP=group.org.example.multivpn ./Scripts/install-macos.sh
 ```
 
-- Flip switches, press buttons, and make whirling noises until Xcode builds it.
+## Использование
 
-## WireGuardKit integration
+### 1. Импорт исходных туннелей
 
-1. Open your Xcode project and add the Swift package with the following URL:
-   
-   ```
-   https://git.zx2c4.com/wireguard-apple
-   ```
-   
-2. `WireGuardKit` links against `wireguard-go-bridge` library, but it cannot build it automatically
-   due to Swift package manager limitations. So it needs a little help from a developer. 
-   Please follow the instructions below to create a build target(s) for `wireguard-go-bridge`.
-   
-   - In Xcode, click File -> New -> Target. Switch to "Other" tab and choose "External Build 
-     System".
-   - Type in `WireGuardGoBridge<PLATFORM>` under the "Product name", replacing the `<PLATFORM>` 
-     placeholder with the name of the platform. For example, when targeting macOS use `macOS`, or 
-     when targeting iOS use `iOS`.
-     Make sure the build tool is set to: `/usr/bin/make` (default).
-   - In the appeared "Info" tab of a newly created target, type in the "Directory" path under 
-     the "External Build Tool Configuration":
-     
-     ```
-     ${BUILD_DIR%Build/*}SourcePackages/checkouts/wireguard-apple/Sources/WireGuardKitGo
-     ```
-     
-   - Switch to "Build Settings" and find `SDKROOT`.
-     Type in `macosx` if you target macOS, or type in `iphoneos` if you target iOS.
-   
-3. Go to Xcode project settings and locate your network extension target and switch to 
-   "Build Phases" tab.
-   
-   - Locate "Dependencies" section and hit "+" to add `WireGuardGoBridge<PLATFORM>` replacing 
-     the `<PLATFORM>` placeholder with the name of platform matching the network extension 
-     deployment target (i.e macOS or iOS).
-     
-   - Locate the "Link with binary libraries" section and hit "+" to add `WireGuardKit`.
-   
-4. In Xcode project settings, locate your main bundle app and switch to "Build Phases" tab. 
-   Locate the "Link with binary libraries" section and hit "+" to add `WireGuardKit`.
-   
-5. iOS only: Locate Bitcode settings under your application target, Build settings -> Enable Bitcode, 
-   change the corresponding value to "No".
-   
-Note that if you ship your app for both iOS and macOS, make sure to repeat the steps 2-4 twice, 
-once per platform.
+1. Откройте **«Управление туннелями»** через значок в строке меню.
+2. Нажмите **«+» → «Импорт туннелей»** и выберите `.conf`-файлы.
+3. Проверьте, что каждый исходный туннель по отдельности подключается.
 
-## MIT License
+Файлы конфигурации, приватные ключи, endpoint’ы и пользовательские маршруты не входят в репозиторий.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
+### 2. Создание составного профиля
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. В окне управления туннелями откройте меню с шестерёнкой.
+2. Выберите **«Составной туннель»**.
+3. Отметьте два или более исходных туннелей.
+4. Выберите маршрут по умолчанию:
+   - имя туннеля — весь трафик через него, кроме правил `direct`;
+   - `direct` — напрямую идёт всё, кроме явно назначенных туннелям правил.
+5. Задайте DNS по умолчанию и его маршрут.
+6. Добавьте правила сетей, доменов и DNS.
+7. Нажмите **«Сохранить и подключить»**.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Составной профиль появится в общем списке с именем `Multi: …`. На его экране показаны настройки каждого туннеля и все правила маршрутизации. Перед каждым подключением приложение заново передаёт актуальный профиль демону.
+
+### 3. Правила сетей
+
+Формат: `сеть -> назначение`.
+
+```text
+10.0.0.0/8 -> office
+2001:db8::/32 -> home
+192.168.50.0/24 -> direct
+```
+
+`office` и `home` здесь — условные имена туннелей. Более длинный префикс имеет приоритет. Сети из `AllowedIPs` также создают неявные маршруты через соответствующий туннель.
+
+### 4. Правила доменов
+
+Формат: `домен -> туннель` или `домен -> direct`.
+
+```text
+service.example.com -> office
+*.example.com -> home
+external.example.net -> direct
+```
+
+- `service.example.com` относится только к точному имени.
+- `*.example.com` относится и к `example.com`, и к его поддоменам.
+- Маршруты создаются по адресам из DNS-ответов, полученных встроенным прокси.
+- Если один IP используется правилами «в туннель» и `direct`, приоритет у туннеля.
+
+### 5. Правила DNS
+
+Формат: `домен -> DNS-серверы @ маршрут`.
+
+```text
+*.example.com -> 1.1.1.1 @ office
+service.example.net -> 1.1.1.1, 8.8.8.8 @ direct
+```
+
+Поле **DNS по умолчанию** принимает список серверов через запятую. Рядом выбирается туннель или `direct` для всех остальных запросов.
+
+### 6. Ограничение приложений
+
+1. В меню с шестерёнкой выберите **«Ограничение приложений»**.
+2. Добавьте `.app`, выберите обязательный туннель и сохраните.
+3. Запускайте приложение кнопкой **«Запустить»** или созданным ярлыком в `~/Applications/AmneziaWG`.
+
+Демон назначает процессу отдельную группу, которая наследуется дочерними процессами. `pf` выпускает такой трафик только через туннель и только при свежем handshake.
+
+Ограничения: приложение должно быть запущено через AmneziaWG; системные XPC-службы, системный резолвер и ICMP могут не попадать под это правило. Например, сетевые процессы браузера могут запускаться системой отдельно.
+
+## Kill switch и восстановление сети
+
+Пока профиль активен, `pf` разрешает только необходимый служебный трафик, туннельные интерфейсы, endpoint’ы и явные `direct`-правила. Маршрут по умолчанию системы не удаляется; для полного туннеля используются более специфичные маршруты `/1` для IPv4 и IPv6.
+
+При маршруте по умолчанию через туннель локальная сеть также заблокирована. Чтобы разрешить её, добавьте соответствующую подсеть с назначением `direct`.
+
+Если сеть не работает:
+
+1. Выберите **«Восстановить интернет…»** в меню строки меню или в меню с шестерёнкой.
+2. Если приложение или демон не отвечают, выполните:
+
+```bash
+sudo /Applications/AmneziaWG.app/Contents/PlugIns/AmneziaWGDaemon --recover
+```
+
+Команда снимает kill switch, маршруты и DNS-override, после чего демон перезапускается без активного туннеля.
+
+Лог демона:
+
+```bash
+tail -f /var/log/amneziawg-multi.log
+```
+
+## Ручная сборка и тесты
+
+Обычно достаточно `./Scripts/install-macos.sh --build-only`. Отдельные этапы:
+
+```bash
+make -C Sources/WireGuardKitGo build
+
+xcodebuild \
+  -project WireGuard.xcodeproj \
+  -target WireGuardmacOS \
+  -configuration Release \
+  -sdk macosx \
+  APP_ID_MACOS=org.amnezia.awg.multi \
+  CODE_SIGNING_ALLOWED=NO \
+  build
+
+swift build -c release --product AmneziaWGDaemon
+swift test --filter MultiTunnel
+swift test --filter LeakProtectionTests
+```
+
+Для работы в Xcode откройте `WireGuard.xcodeproj` и выберите target `WireGuardmacOS`. Платный профиль разработчика для daemon-based macOS-сценария не требуется.
+
+## Удаление
+
+Сначала отключите автозапуск приложения, если он был включён. Затем:
+
+```bash
+sudo /Applications/AmneziaWG.app/Contents/PlugIns/AmneziaWGDaemon --recover
+sudo launchctl bootout system/org.amnezia.awg.multi-daemon
+sudo rm /Library/LaunchDaemons/org.amnezia.awg.multi-daemon.plist
+sudo rm -rf /Applications/AmneziaWG.app
+```
+
+Пользовательские конфигурации в `/Library/Application Support/AmneziaWG` этими командами не удаляются. Удаляйте их отдельно только если они больше не нужны: там могут находиться приватные ключи.
+
+## Лицензия
+
+MIT. См. [COPYING](COPYING). Проект основан на AmneziaWG и WireGuard for Apple.

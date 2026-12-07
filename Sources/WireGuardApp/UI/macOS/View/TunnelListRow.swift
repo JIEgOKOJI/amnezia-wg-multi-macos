@@ -19,7 +19,22 @@ class TunnelListRow: NSView {
             isOnDemandEnabledObservationToken = tunnel?.observe(\TunnelContainer.isActivateOnDemandEnabled) { [weak self] tunnel, _ in
                 self?.statusImageView.image = TunnelListRow.image(for: tunnel)
             }
+            connectedObservationToken = tunnel?.observe(\TunnelContainer.connectedTunnelNames) { [weak self] _, _ in
+                self?.updateDetails()
+            }
+            updateDetails()
         }
+    }
+
+    private func updateDetails() {
+        guard let tunnel = tunnel, tunnel.isMultiTunnelProfile, let configuration = tunnel.multiTunnelConfiguration else {
+            detailsLabel.stringValue = ""
+            detailsLabel.isHidden = true
+            return
+        }
+        detailsLabel.isHidden = false
+        detailsLabel.stringValue = tr(format: "multiTunnelConnectedCount (%d/%d)",
+                                      tunnel.connectedTunnelNames.count, configuration.tunnels.count)
     }
 
     let nameLabel: NSTextField = {
@@ -34,6 +49,19 @@ class TunnelListRow: NSView {
 
     let statusImageView = NSImageView()
 
+    let detailsLabel: NSTextField = {
+        let label = NSTextField()
+        label.isEditable = false
+        label.isSelectable = false
+        label.isBordered = false
+        label.backgroundColor = .clear
+        label.font = NSFont.systemFont(ofSize: 10)
+        label.textColor = .secondaryLabelColor
+        label.lineBreakMode = .byTruncatingTail
+        return label
+    }()
+
+    private var connectedObservationToken: AnyObject?
     private var statusObservationToken: AnyObject?
     private var nameObservationToken: AnyObject?
     private var isOnDemandEnabledObservationToken: AnyObject?
@@ -43,16 +71,21 @@ class TunnelListRow: NSView {
 
         addSubview(statusImageView)
         addSubview(nameLabel)
+        addSubview(detailsLabel)
         statusImageView.translatesAutoresizingMaskIntoConstraints = false
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         nameLabel.backgroundColor = .clear
+        detailsLabel.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             self.leadingAnchor.constraint(equalTo: statusImageView.leadingAnchor),
             statusImageView.trailingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
             statusImageView.widthAnchor.constraint(equalToConstant: 20),
             nameLabel.trailingAnchor.constraint(equalTo: self.trailingAnchor),
             statusImageView.centerYAnchor.constraint(equalTo: self.centerYAnchor),
-            nameLabel.centerYAnchor.constraint(equalTo: self.centerYAnchor)
+            nameLabel.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: -6),
+            detailsLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
+            detailsLabel.trailingAnchor.constraint(equalTo: self.trailingAnchor),
+            detailsLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 1)
         ])
     }
 
@@ -78,6 +111,8 @@ class TunnelListRow: NSView {
 
     override func prepareForReuse() {
         nameLabel.stringValue = ""
+        detailsLabel.stringValue = ""
+        detailsLabel.isHidden = true
         statusImageView.image = nil
     }
 }

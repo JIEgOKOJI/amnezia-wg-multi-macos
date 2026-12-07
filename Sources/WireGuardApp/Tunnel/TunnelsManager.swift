@@ -56,6 +56,9 @@ class TunnelsManager {
         tunnels = tunnelProviders.map { TunnelContainer(tunnel: $0) }.sorted {
             TunnelsManager.tunnelNameIsLessThan($0.name, $1.name)
         }
+        #if os(macOS)
+        restoreDaemonProfile()
+        #endif
         startObservingTunnelStatuses()
         startObservingTunnelConfigurations()
     }
@@ -92,21 +95,21 @@ class TunnelsManager {
                         tunnelManager.saveToPreferences { _ in }
                     }
                     #if os(iOS)
-                        let passwordRef =
-                            proto.verifyConfigurationReference() ? proto.passwordReference : nil
+                        let configurationReferences =
+                            proto.verifyConfigurationReference() ? proto.allConfigurationReferences : nil
                     #elseif os(macOS)
-                        let passwordRef: Data?
+                        let configurationReferences: [Data]?
                         if proto.providerConfiguration?["UID"] as? uid_t == getuid() {
-                            passwordRef =
-                                proto.verifyConfigurationReference() ? proto.passwordReference : nil
+                            configurationReferences =
+                                proto.verifyConfigurationReference() ? proto.allConfigurationReferences : nil
                         } else {
-                            passwordRef = proto.passwordReference  // To handle multiple users in macOS, we skip verifying
+                            configurationReferences = proto.allConfigurationReferences  // To handle multiple users in macOS, we skip verifying
                         }
                     #else
                         #error("Unimplemented")
                     #endif
-                    if let ref = passwordRef {
-                        refs.insert(ref)
+                    if let configurationReferences = configurationReferences {
+                        refs.formUnion(configurationReferences)
                     } else {
                         wg_log(
                             .info,
@@ -392,6 +395,12 @@ class TunnelsManager {
         #else
             #error("Unimplemented")
         #endif
+        #if os(macOS)
+        if tunnel.isMultiTunnelProfile {
+            LocalDaemonClient.shared.stop { _ in }
+            RoutingProfile(selectedTunnelNames: [], routing: MultiTunnelRoutingConfiguration()).save()
+        }
+        #endif
         tunnelProviderManager.removeFromPreferences { [weak self] error in
             if let error = error {
                 wg_log(.error, message: "Remove: Saving configuration failed: \(error)")
@@ -497,6 +506,14 @@ class TunnelsManager {
         return tunnels.count
     }
 
+    func numberOfSourceTunnels() -> Int {
+        return tunnels.filter { !$0.isMultiTunnelProfile }.count
+    }
+
+    func sourceTunnel(at index: Int) -> TunnelContainer {
+        return tunnels.filter { !$0.isMultiTunnelProfile }[index]
+    }
+
     func tunnel(at index: Int) -> TunnelContainer {
         return tunnels[index]
     }
@@ -526,6 +543,14 @@ class TunnelsManager {
 
     func startActivation(of tunnel: TunnelContainer) {
         guard tunnels.contains(tunnel) else { return }  // Ensure it's not deleted
+        #if os(macOS)
+        if tunnel.isMultiTunnelProfile {
+            startMultiDaemonActivation(tunnel)
+        } else {
+            startSingleDaemonActivation(tunnel)
+        }
+        return
+        #endif
         guard tunnel.status == .inactive else {
             activationDelegate?.tunnelActivationAttemptFailed(
                 tunnel: tunnel, error: .tunnelIsNotInactive)
@@ -575,7 +600,77 @@ class TunnelsManager {
         #endif
     }
 
+    #if os(macOS)
+    private func startSingleDaemonActivation(_ tunnel: TunnelContainer) {
+        guard let tunnelConfiguration = tunnel.tunnelConfiguration else { return }
+        let routing = MultiTunnelRoutingConfiguration(defaultDestination: .direct)
+        guard let configuration = try? MultiTunnelConfiguration(tunnels: [tunnel.name: tunnelConfiguration], routing: routing) else { return }
+        let document = MultiTunnelProfileDocument(configuration: configuration, primaryTunnelID: tunnel.name)
+        LocalDaemonClient.shared.save(document, activate: false) { [weak self, weak tunnel] error in
+            guard let self = self, let tunnel = tunnel else { return }
+            if let error = error {
+                self.activationDelegate?.tunnelActivationAttemptFailed(tunnel: tunnel,
+                    error: .failedWhileStarting(systemError: error))
+            } else {
+                self.startDaemonActivation(tunnel)
+            }
+        }
+    }
+
+    private func startMultiDaemonActivation(_ tunnel: TunnelContainer) {
+        guard let configuration = tunnel.multiTunnelConfiguration,
+              let protocolConfiguration = tunnel.tunnelProvider.protocolConfiguration as? NETunnelProviderProtocol,
+              let primaryName = protocolConfiguration.multiTunnelPrimaryID else {
+            activationDelegate?.tunnelActivationAttemptFailed(
+                tunnel: tunnel,
+                error: .failedWhileStarting(systemError: PacketTunnelProviderError.savedProtocolConfigurationIsInvalid))
+            return
+        }
+        let document = MultiTunnelProfileDocument(configuration: configuration, primaryTunnelID: primaryName)
+        LocalDaemonClient.shared.save(document, activate: false) { [weak self, weak tunnel] error in
+            guard let self = self, let tunnel = tunnel else { return }
+            if let error = error {
+                self.activationDelegate?.tunnelActivationAttemptFailed(
+                    tunnel: tunnel, error: .failedWhileStarting(systemError: error))
+            } else {
+                self.startDaemonActivation(tunnel)
+            }
+        }
+    }
+
+    private func startDaemonActivation(_ tunnel: TunnelContainer) {
+        guard tunnel.status == .inactive else {
+            activationDelegate?.tunnelActivationAttemptFailed(tunnel: tunnel, error: .tunnelIsNotInactive)
+            return
+        }
+        tunnel.status = .activating
+        tunnel.isAttemptingActivation = true
+        LocalDaemonClient.shared.start { [weak self, weak tunnel] error in
+            guard let self = self, let tunnel = tunnel else { return }
+            tunnel.isAttemptingActivation = false
+            if let error = error {
+                tunnel.status = .inactive
+                LocalDaemonClient.activeTunnelName = nil
+                self.activationDelegate?.tunnelActivationAttemptFailed(tunnel: tunnel,
+                    error: .failedWhileStarting(systemError: error))
+            } else {
+                LocalDaemonClient.activeTunnelName = tunnel.name
+                tunnel.status = .active
+                self.activationDelegate?.tunnelActivationAttemptSucceeded(tunnel: tunnel)
+                self.activationDelegate?.tunnelActivationSucceeded(tunnel: tunnel)
+            }
+        }
+    }
+    #endif
+
     func startDeactivation(of tunnel: TunnelContainer) {
+        #if os(macOS)
+        LocalDaemonClient.shared.stop { [weak self, weak tunnel] _ in
+            LocalDaemonClient.activeTunnelName = nil
+            tunnel?.status = .inactive
+        }
+        return
+        #endif
         tunnel.isAttemptingActivation = false
         guard tunnel.status != .inactive && tunnel.status != .deactivating else { return }
         #if targetEnvironment(simulator)
@@ -584,6 +679,129 @@ class TunnelsManager {
             tunnel.startDeactivation()
         #endif
     }
+
+    func apply(routingProfile: RoutingProfile, activate: Bool,
+               completionHandler: @escaping (TunnelsManagerError?) -> Void) {
+        guard let primaryName = routingProfile.selectedTunnelNames.first,
+              tunnel(named: primaryName) != nil else {
+            completionHandler(.tunnelNameEmpty)
+            return
+        }
+        var configurations = [String: TunnelConfiguration]()
+        for name in routingProfile.selectedTunnelNames {
+            guard let tunnel = tunnel(named: name), let configuration = tunnel.tunnelConfiguration else {
+                completionHandler(.tunnelNameEmpty)
+                return
+            }
+            configurations[name] = configuration
+        }
+        do {
+            let configuration = try MultiTunnelConfiguration(tunnels: configurations, routing: routingProfile.routing).addingRoutingAllowedIPs()
+            #if os(macOS)
+            applyDaemon(routingProfile: routingProfile, configuration: configuration,
+                        primaryName: primaryName, activate: activate, completionHandler: completionHandler)
+            return
+            #endif
+            let profileName = routingProfile.displayName
+            let existingProfile = tunnel(named: profileName)
+            let manager = existingProfile?.tunnelProvider ?? NETunnelProviderManager()
+            guard manager.setMultiTunnelConfiguration(configuration, primaryTunnelID: primaryName, profileName: profileName) else {
+                completionHandler(.systemErrorOnModifyTunnel(systemError: MultiTunnelConfigurationError.noTunnels))
+                return
+            }
+            manager.isEnabled = true
+            let profileTunnel = existingProfile ?? TunnelContainer(tunnel: manager)
+            let isNewProfile = existingProfile == nil
+            manager.saveToPreferences { [weak self] error in
+                guard let self = self else { return }
+                if let error = error {
+                    if isNewProfile {
+                        (manager.protocolConfiguration as? NETunnelProviderProtocol)?.destroyConfigurationReference()
+                    }
+                    completionHandler(.systemErrorOnModifyTunnel(systemError: error))
+                    return
+                }
+                if isNewProfile {
+                    self.tunnels.append(profileTunnel)
+                    self.tunnels.sort { TunnelsManager.tunnelNameIsLessThan($0.name, $1.name) }
+                    self.tunnelsListDelegate?.tunnelAdded(at: self.tunnels.firstIndex(of: profileTunnel)!)
+                } else {
+                    self.tunnelsListDelegate?.tunnelModified(at: self.tunnels.firstIndex(of: profileTunnel)!)
+                }
+                for tunnel in self.tunnels where tunnel != profileTunnel {
+                    if let proto = tunnel.tunnelProvider.protocolConfiguration as? NETunnelProviderProtocol,
+                       proto.providerConfiguration?["IsMultiTunnel"] as? Bool == true,
+                       let single = proto.asTunnelConfiguration(called: tunnel.name) {
+                        tunnel.tunnelProvider.setTunnelConfiguration(single)
+                        tunnel.tunnelProvider.saveToPreferences { _ in }
+                    }
+                }
+                if activate {
+                    if profileTunnel.status == .inactive {
+                        self.startActivation(of: profileTunnel)
+                    } else if profileTunnel.status == .active || profileTunnel.status == .activating || profileTunnel.status == .reasserting {
+                        profileTunnel.status = .restarting
+                        profileTunnel.startDeactivation()
+                    }
+                }
+                completionHandler(nil)
+            }
+        } catch {
+            completionHandler(.systemErrorOnModifyTunnel(systemError: error))
+        }
+    }
+
+    #if os(macOS)
+    private func applyDaemon(routingProfile: RoutingProfile, configuration: MultiTunnelConfiguration,
+                             primaryName: String, activate: Bool,
+                             completionHandler: @escaping (TunnelsManagerError?) -> Void) {
+        let profileName = routingProfile.displayName
+        let existingProfile = tunnel(named: profileName)
+        let manager = existingProfile?.tunnelProvider ?? NETunnelProviderManager()
+        guard manager.setMultiTunnelConfiguration(configuration, primaryTunnelID: primaryName, profileName: profileName) else {
+            completionHandler(.systemErrorOnModifyTunnel(systemError: MultiTunnelConfigurationError.noTunnels))
+            return
+        }
+        let profileTunnel = existingProfile ?? TunnelContainer(tunnel: manager)
+        let isNewProfile = existingProfile == nil
+        let document = MultiTunnelProfileDocument(configuration: configuration, primaryTunnelID: primaryName)
+        LocalDaemonClient.shared.save(document, activate: false) { [weak self] error in
+            guard let self = self else { return }
+            if let error = error {
+                completionHandler(.systemErrorOnModifyTunnel(systemError: error))
+                return
+            }
+            if isNewProfile {
+                self.tunnels.append(profileTunnel)
+                self.tunnels.sort { TunnelsManager.tunnelNameIsLessThan($0.name, $1.name) }
+                self.tunnelsListDelegate?.tunnelAdded(at: self.tunnels.firstIndex(of: profileTunnel)!)
+            } else {
+                self.tunnelsListDelegate?.tunnelModified(at: self.tunnels.firstIndex(of: profileTunnel)!)
+            }
+            if activate {
+                self.startActivation(of: profileTunnel)
+            }
+            completionHandler(nil)
+        }
+    }
+
+    private func restoreDaemonProfile() {
+        let profile = RoutingProfile.load()
+        guard let primaryName = profile.selectedTunnelNames.first,
+              tunnel(named: profile.displayName) == nil else { return }
+        var configurations = [String: TunnelConfiguration]()
+        for name in profile.selectedTunnelNames {
+            guard let configuration = tunnel(named: name)?.tunnelConfiguration else { return }
+            configurations[name] = configuration
+        }
+        guard let configuration = try? MultiTunnelConfiguration(tunnels: configurations, routing: profile.routing) else { return }
+        let manager = NETunnelProviderManager()
+        guard manager.setMultiTunnelConfiguration(configuration, primaryTunnelID: primaryName, profileName: profile.displayName) else { return }
+        let container = TunnelContainer(tunnel: manager)
+        tunnels.append(container)
+        tunnels.sort { TunnelsManager.tunnelNameIsLessThan($0.name, $1.name) }
+    }
+    #endif
 
     func refreshStatuses() {
         tunnels.forEach { $0.refreshStatus() }
@@ -747,6 +965,7 @@ class TunnelContainer: NSObject {
 
     @objc dynamic var isActivateOnDemandEnabled: Bool
     @objc dynamic var hasOnDemandRules: Bool
+    @objc dynamic var connectedTunnelNames = [String]()
 
     var isAttemptingActivation = false {
         didSet {
@@ -799,6 +1018,15 @@ class TunnelContainer: NSObject {
 
     var tunnelConfiguration: TunnelConfiguration? {
         return tunnelProvider.tunnelConfiguration
+    }
+
+    var isMultiTunnelProfile: Bool {
+        return (tunnelProvider.protocolConfiguration as? NETunnelProviderProtocol)?
+            .providerConfiguration?["IsMultiTunnel"] as? Bool == true
+    }
+
+    var multiTunnelConfiguration: MultiTunnelConfiguration? {
+        return (tunnelProvider.protocolConfiguration as? NETunnelProviderProtocol)?.asMultiTunnelConfiguration()
     }
 
     var onDemandOption: ActivateOnDemandOption {
@@ -869,6 +1097,27 @@ class TunnelContainer: NSObject {
     }
 
     func refreshStatus() {
+        #if os(macOS)
+        if isMultiTunnelProfile {
+            LocalDaemonClient.shared.status { [weak self] result in
+                guard let state = try? result.get() else {
+                    self?.connectedTunnelNames = []
+                    self?.status = .inactive
+                    return
+                }
+                guard let self = self else { return }
+                self.connectedTunnelNames = state.isRunning ? state.connectedTunnels : []
+                let tunnelCount = self.multiTunnelConfiguration?.tunnels.count ?? 0
+                self.status = state.isRunning ?
+                    (tunnelCount > 0 && state.connectedTunnels.count == tunnelCount ? .active : .reasserting) : .inactive
+            }
+            return
+        }
+        if let activeName = LocalDaemonClient.activeTunnelName {
+            status = name == activeName ? .active : .inactive
+            return
+        }
+        #endif
         if (status == .restarting)
             || (status == .waiting && tunnelProvider.connection.status == .disconnected)
         {
@@ -1031,6 +1280,21 @@ extension NETunnelProviderManager {
         objc_setAssociatedObject(
             self, &NETunnelProviderManager.cachedConfigKey, tunnelConfiguration,
             objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    }
+
+    @discardableResult
+    func setMultiTunnelConfiguration(_ configuration: MultiTunnelConfiguration,
+                                     primaryTunnelID: String, profileName: String? = nil) -> Bool {
+        guard let primary = configuration.tunnels[primaryTunnelID],
+              let protocolConfiguration = NETunnelProviderProtocol(multiTunnelConfiguration: configuration,
+                                                                   primaryTunnelID: primaryTunnelID,
+                                                                   called: profileName ?? primary.name ?? primaryTunnelID,
+                                                                   previouslyFrom: protocolConfiguration) else { return false }
+        self.protocolConfiguration = protocolConfiguration
+        localizedDescription = profileName ?? primary.name ?? primaryTunnelID
+        objc_setAssociatedObject(self, &NETunnelProviderManager.cachedConfigKey, primary,
+                                 .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return true
     }
 
     func isEquivalentTo(_ tunnel: TunnelContainer) -> Bool {

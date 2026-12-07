@@ -13,6 +13,15 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         }
     }()
 
+    private lazy var multiAdapter: MultiWireGuardAdapter = {
+        return MultiWireGuardAdapter(with: self) { logLevel, message in
+            wg_log(logLevel.osLogLevel, message: message)
+        }
+    }()
+
+    private var isMultiTunnelRunning = false
+    private var multiTunnelPrimaryID: String?
+
 
     private func logAppGroupInfo() {
         let appGroupId = FileManager.appGroupId ?? "nil"
@@ -72,53 +81,66 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
         wg_log(.info, message: "Starting tunnel from the " + (activationAttemptId == nil ? "OS directly, rather than the app" : "app"))
 
-        guard let tunnelProviderProtocol = self.protocolConfiguration as? NETunnelProviderProtocol,
-              let tunnelConfiguration = tunnelProviderProtocol.asTunnelConfiguration() else {
+        guard let tunnelProviderProtocol = self.protocolConfiguration as? NETunnelProviderProtocol else {
             errorNotifier.notify(PacketTunnelProviderError.savedProtocolConfigurationIsInvalid)
             completionHandler(PacketTunnelProviderError.savedProtocolConfigurationIsInvalid)
             return
         }
 
+        if let configuration = tunnelProviderProtocol.asMultiTunnelConfiguration() {
+            wg_log(.info, message: "Starting multi-tunnel profile with \(configuration.tunnels.count) tunnels")
+            isMultiTunnelRunning = true
+            multiTunnelPrimaryID = tunnelProviderProtocol.multiTunnelPrimaryID
+            multiAdapter.start(configuration: configuration) { [weak self] error in
+                self?.completeStart(error: error, errorNotifier: errorNotifier, completionHandler: completionHandler)
+            }
+            return
+        }
+
+        guard let tunnelConfiguration = tunnelProviderProtocol.asTunnelConfiguration() else {
+            errorNotifier.notify(PacketTunnelProviderError.savedProtocolConfigurationIsInvalid)
+            completionHandler(PacketTunnelProviderError.savedProtocolConfigurationIsInvalid)
+            return
+        }
         logTunnelConfigurationSummary(tunnelConfiguration)
+        adapter.start(tunnelConfiguration: tunnelConfiguration) { [weak self] error in
+            self?.completeStart(error: error, errorNotifier: errorNotifier, completionHandler: completionHandler)
+        }
+    }
 
-        // Start the tunnel
-        adapter.start(tunnelConfiguration: tunnelConfiguration) { adapterError in
-            guard let adapterError = adapterError else {
-                let interfaceName = self.adapter.interfaceName ?? "unknown"
-
-                wg_log(.info, message: "Tunnel interface is \(interfaceName)")
-
-                completionHandler(nil)
-                return
-            }
-
-            switch adapterError {
-            case .cannotLocateTunnelFileDescriptor:
-                wg_log(.error, staticMessage: "Starting tunnel failed: could not determine file descriptor")
-                errorNotifier.notify(PacketTunnelProviderError.couldNotDetermineFileDescriptor)
-                completionHandler(PacketTunnelProviderError.couldNotDetermineFileDescriptor)
-
-            case .dnsResolution(let dnsErrors):
-                let hostnamesWithDnsResolutionFailure = dnsErrors.map { $0.address }
-                    .joined(separator: ", ")
-                wg_log(.error, message: "DNS resolution failed for the following hostnames: \(hostnamesWithDnsResolutionFailure)")
-                errorNotifier.notify(PacketTunnelProviderError.dnsResolutionFailure)
-                completionHandler(PacketTunnelProviderError.dnsResolutionFailure)
-
-            case .setNetworkSettings(let error):
-                wg_log(.error, message: "Starting tunnel failed with setTunnelNetworkSettings returning \(error.localizedDescription)")
-                errorNotifier.notify(PacketTunnelProviderError.couldNotSetNetworkSettings)
-                completionHandler(PacketTunnelProviderError.couldNotSetNetworkSettings)
-
-            case .startWireGuardBackend(let errorCode):
-                wg_log(.error, message: "Starting tunnel failed with wgTurnOn returning \(errorCode)")
-                errorNotifier.notify(PacketTunnelProviderError.couldNotStartBackend)
-                completionHandler(PacketTunnelProviderError.couldNotStartBackend)
-
-            case .invalidState:
-                // Must never happen
-                fatalError()
-            }
+    private func completeStart(error: WireGuardAdapterError?,
+                               errorNotifier: ErrorNotifier,
+                               completionHandler: @escaping (Error?) -> Void) {
+        guard let error = error else {
+            completionHandler(nil)
+            return
+        }
+        switch error {
+        case .cannotLocateTunnelFileDescriptor:
+            wg_log(.error, staticMessage: "Starting tunnel failed: could not determine file descriptor")
+            errorNotifier.notify(PacketTunnelProviderError.couldNotDetermineFileDescriptor)
+            completionHandler(PacketTunnelProviderError.couldNotDetermineFileDescriptor)
+        case .dnsResolution(let dnsErrors):
+            let hostnames = dnsErrors.map { $0.address }.joined(separator: ", ")
+            wg_log(.error, message: "DNS resolution failed for the following hostnames: \(hostnames)")
+            errorNotifier.notify(PacketTunnelProviderError.dnsResolutionFailure)
+            completionHandler(PacketTunnelProviderError.dnsResolutionFailure)
+        case .setNetworkSettings(let error):
+            wg_log(.error, message: "Starting tunnel failed with setTunnelNetworkSettings returning \(error.localizedDescription)")
+            errorNotifier.notify(PacketTunnelProviderError.couldNotSetNetworkSettings)
+            completionHandler(PacketTunnelProviderError.couldNotSetNetworkSettings)
+        case .startWireGuardBackend(let errorCode):
+            wg_log(.error, message: "Starting tunnel failed with WireGuard backend returning \(errorCode)")
+            errorNotifier.notify(PacketTunnelProviderError.couldNotStartBackend)
+            completionHandler(PacketTunnelProviderError.couldNotStartBackend)
+        case .invalidState:
+            wg_log(.error, staticMessage: "Starting tunnel failed because the adapter is in an invalid state")
+            errorNotifier.notify(PacketTunnelProviderError.couldNotStartBackend)
+            completionHandler(PacketTunnelProviderError.couldNotStartBackend)
+        case .invalidConfiguration(let error):
+            wg_log(.error, message: "Starting tunnel failed because the multi-tunnel configuration is invalid: \(error.localizedDescription)")
+            errorNotifier.notify(PacketTunnelProviderError.savedProtocolConfigurationIsInvalid)
+            completionHandler(PacketTunnelProviderError.savedProtocolConfigurationIsInvalid)
         }
     }
 
@@ -126,14 +148,12 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
         wg_log(.info, message: "Stopping tunnel, reason=\(reason.rawValue) (\(reason))")
 
-        adapter.stop { error in
+        let completion: (WireGuardAdapterError?) -> Void = { error in
             ErrorNotifier.removeLastErrorFile()
-
             if let error = error {
                 wg_log(.error, message: "Failed to stop WireGuard adapter: \(error.localizedDescription)")
             }
             completionHandler()
-
             #if os(macOS)
             // HACK: This is a filthy hack to work around Apple bug 32073323 (dup'd by us as 47526107).
             // Remove it when they finally fix this upstream and the fix has been rolled out to
@@ -141,13 +161,33 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             exit(0)
             #endif
         }
+        if isMultiTunnelRunning {
+            isMultiTunnelRunning = false
+            multiTunnelPrimaryID = nil
+            multiAdapter.stop(completionHandler: completion)
+        } else {
+            adapter.stop(completionHandler: completion)
+        }
     }
 
     override func handleAppMessage(_ messageData: Data, completionHandler: ((Data?) -> Void)? = nil) {
         guard let completionHandler = completionHandler else { return }
 
         wg_log(.debug, message: "handleAppMessage: received \(messageData.count) bytes")
-        if messageData.count == 1 && messageData[0] == 0 {
+        if messageData.count == 1 && messageData[0] == 1 && isMultiTunnelRunning {
+            multiAdapter.getRuntimeConfigurations { configurations in
+                completionHandler(try? JSONEncoder().encode(configurations))
+            }
+        } else if messageData.count == 1 && messageData[0] == 0 && isMultiTunnelRunning {
+            multiAdapter.getRuntimeConfigurations { [weak self] configurations in
+                guard let id = self?.multiTunnelPrimaryID, let settings = configurations[id] else {
+                    completionHandler(nil)
+                    return
+                }
+                self?.logRuntimeConfigSummary(settings)
+                completionHandler(settings.data(using: .utf8))
+            }
+        } else if messageData.count == 1 && messageData[0] == 0 {
             wg_log(.debug, message: "handleAppMessage: runtime configuration requested")
             adapter.getRuntimeConfiguration { [weak self] settings in
                 var data: Data?

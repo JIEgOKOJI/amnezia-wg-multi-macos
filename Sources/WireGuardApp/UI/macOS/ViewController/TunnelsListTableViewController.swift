@@ -56,6 +56,10 @@ class TunnelsListTableViewController: NSViewController {
         menu.addItem(imageItem)
         menu.addItem(withTitle: tr("macMenuViewLog"), action: #selector(handleViewLogAction), keyEquivalent: "")
         menu.addItem(withTitle: tr("macMenuExportTunnels"), action: #selector(handleExportTunnelsAction), keyEquivalent: "")
+        menu.addItem(withTitle: tr("routingProfileTitle"), action: #selector(handleRoutingProfileAction), keyEquivalent: "")
+        menu.addItem(withTitle: tr("appRestrictionsTitle"), action: #selector(handleAppRestrictionsAction), keyEquivalent: "")
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(withTitle: tr("recoverMenuItem"), action: #selector(handleRecoverAction), keyEquivalent: "")
         menu.autoenablesItems = false
 
         let button = NSPopUpButton(frame: NSRect.zero, pullsDown: true)
@@ -200,6 +204,18 @@ class TunnelsListTableViewController: NSViewController {
     @objc func handleViewLogAction() {
         let logVC = LogViewController()
         self.presentAsSheet(logVC)
+    }
+
+    @objc func handleRoutingProfileAction() {
+        presentAsSheet(RoutingProfileViewController(tunnelsManager: tunnelsManager))
+    }
+
+    @objc func handleAppRestrictionsAction() {
+        presentAsSheet(AppRestrictionsViewController(tunnelsManager: tunnelsManager))
+    }
+
+    @objc func handleRecoverAction() {
+        EmergencyRecovery.run(from: view.window, tunnelsManager: tunnelsManager)
     }
 
     @objc func handleExportTunnelsAction() {

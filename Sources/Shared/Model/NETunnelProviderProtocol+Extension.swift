@@ -12,6 +12,46 @@ enum PacketTunnelProviderError: String, Error {
 }
 
 extension NETunnelProviderProtocol {
+    private static let multiTunnelMarkerKey = "IsMultiTunnel"
+    private static let multiTunnelReferencesKey = "MultiTunnelReferences"
+    private static let multiTunnelRoutingKey = "MultiTunnelRouting"
+
+    convenience init?(multiTunnelConfiguration: MultiTunnelConfiguration,
+                      primaryTunnelID: String,
+                      called name: String,
+                      previouslyFrom old: NEVPNProtocol? = nil) {
+        self.init()
+        guard let appId = Bundle.main.bundleIdentifier,
+              multiTunnelConfiguration.tunnels[primaryTunnelID] != nil,
+              let routing = try? JSONEncoder().encode(multiTunnelConfiguration.routing) else { return nil }
+
+        let oldProtocol = old as? NETunnelProviderProtocol
+        let oldReferences = oldProtocol?.providerConfiguration?[Self.multiTunnelReferencesKey] as? [String: Data]
+        var references = [String: Data]()
+        for (tunnelID, tunnel) in multiTunnelConfiguration.tunnels {
+            let oldReference = tunnelID == primaryTunnelID ? old?.passwordReference : oldReferences?[tunnelID]
+            guard let reference = Keychain.makeReference(containing: tunnel.asWgQuickConfig(),
+                                                         called: "\(name).\(tunnelID)",
+                                                         previouslyReferencedBy: oldReference) else {
+                references.values.forEach { Keychain.deleteReference(called: $0) }
+                return nil
+            }
+            references[tunnelID] = reference
+        }
+        guard let primaryReference = references[primaryTunnelID] else { return nil }
+        passwordReference = primaryReference
+        providerBundleIdentifier = "\(appId).network-extension"
+        serverAddress = "Multiple tunnels"
+        providerConfiguration = [
+            Self.multiTunnelMarkerKey: true,
+            Self.multiTunnelReferencesKey: references,
+            Self.multiTunnelRoutingKey: routing
+        ]
+        #if os(macOS)
+        providerConfiguration?["UID"] = getuid()
+        #endif
+    }
+
     convenience init?(tunnelConfiguration: TunnelConfiguration, previouslyFrom old: NEVPNProtocol? = nil) {
         self.init()
 
@@ -47,14 +87,41 @@ extension NETunnelProviderProtocol {
         return nil
     }
 
+    func asMultiTunnelConfiguration() -> MultiTunnelConfiguration? {
+        guard providerConfiguration?[Self.multiTunnelMarkerKey] as? Bool == true,
+              let references = providerConfiguration?[Self.multiTunnelReferencesKey] as? [String: Data],
+              let routingData = providerConfiguration?[Self.multiTunnelRoutingKey] as? Data,
+              let routing = try? JSONDecoder().decode(MultiTunnelRoutingConfiguration.self, from: routingData) else {
+            return nil
+        }
+        var tunnels = [String: TunnelConfiguration]()
+        for (tunnelID, reference) in references {
+            guard let config = Keychain.openReference(called: reference),
+                  let tunnel = try? TunnelConfiguration(fromWgQuickConfig: config, called: tunnelID) else {
+                return nil
+            }
+            tunnels[tunnelID] = tunnel
+        }
+        return try? MultiTunnelConfiguration(tunnels: tunnels, routing: routing)
+    }
+
+    var multiTunnelPrimaryID: String? {
+        let references = providerConfiguration?[Self.multiTunnelReferencesKey] as? [String: Data]
+        return references?.first { $0.value == passwordReference }?.key
+    }
+
+    var allConfigurationReferences: [Data] {
+        let additional = providerConfiguration?[Self.multiTunnelReferencesKey] as? [String: Data]
+        return Array(Set(([passwordReference] + (additional?.values.map { $0 } ?? [])).compactMap { $0 }))
+    }
+
     func destroyConfigurationReference() {
-        guard let ref = passwordReference else { return }
-        Keychain.deleteReference(called: ref)
+        allConfigurationReferences.forEach { Keychain.deleteReference(called: $0) }
     }
 
     func verifyConfigurationReference() -> Bool {
-        guard let ref = passwordReference else { return false }
-        return Keychain.verifyReference(called: ref)
+        let references = allConfigurationReferences
+        return !references.isEmpty && references.allSatisfy { Keychain.verifyReference(called: $0) }
     }
 
     @discardableResult
@@ -78,7 +145,8 @@ extension NETunnelProviderProtocol {
         }
         #if os(macOS)
         if passwordReference != nil && providerConfiguration?["UID"] == nil && verifyConfigurationReference() {
-            providerConfiguration = ["UID": getuid()]
+            providerConfiguration = providerConfiguration ?? [:]
+            providerConfiguration?["UID"] = getuid()
             return true
         }
         #elseif os(iOS)

@@ -125,6 +125,13 @@ class StatusMenu: NSMenu {
         let importItem = NSMenuItem(title: tr("macMenuImportTunnels"), action: #selector(importTunnelsClicked), keyEquivalent: "")
         importItem.target = self
         addItem(importItem)
+        let recoverItem = NSMenuItem(title: tr("recoverMenuItem"), action: #selector(recoverClicked), keyEquivalent: "")
+        recoverItem.target = self
+        addItem(recoverItem)
+    }
+
+    @objc func recoverClicked() {
+        EmergencyRecovery.run(from: nil, tunnelsManager: tunnelsManager)
     }
 
     func addApplicationItems() {

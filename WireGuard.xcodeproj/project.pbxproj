@@ -7,6 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B2C3D4E5F600000000B302 /* MultiTunnelDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F302 /* MultiTunnelDetailViewController.swift */; };
+		A1B2C3D4E5F600000000B301 /* AppRestrictionLauncherStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F301 /* AppRestrictionLauncherStore.swift */; };
+		A1B2C3D4E5F600000000B201 /* MultiTunnelPacketTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F201 /* MultiTunnelPacketTransport.swift */; };
+		A1B2C3D4E5F600000000B202 /* MultiTunnelPacketTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F201 /* MultiTunnelPacketTransport.swift */; };
+		A1B2C3D4E5F600000000B203 /* MultiTunnelProfileDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F202 /* MultiTunnelProfileDocument.swift */; };
+		A1B2C3D4E5F600000000B204 /* MultiTunnelProfileDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F202 /* MultiTunnelProfileDocument.swift */; };
+		A1B2C3D4E5F600000000B205 /* MultiTunnelProfileDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F202 /* MultiTunnelProfileDocument.swift */; };
+		A1B2C3D4E5F600000000B206 /* MultiTunnelProfileDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F202 /* MultiTunnelProfileDocument.swift */; };
+		A1B2C3D4E5F600000000B207 /* UtunPacketTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F203 /* UtunPacketTransport.swift */; };
+		A1B2C3D4E5F600000000B208 /* UtunPacketTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F203 /* UtunPacketTransport.swift */; };
+		A1B2C3D4E5F600000000B209 /* LocalNetworkSettingsApplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F204 /* LocalNetworkSettingsApplier.swift */; };
+		A1B2C3D4E5F600000000B20A /* LocalNetworkSettingsApplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F204 /* LocalNetworkSettingsApplier.swift */; };
+		A1B2C3D4E5F600000000B20B /* LocalDaemonProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F205 /* LocalDaemonProtocol.swift */; };
+		A1B2C3D4E5F600000000B20C /* LocalDaemonProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F205 /* LocalDaemonProtocol.swift */; };
+		A1B2C3D4E5F600000000B20D /* utun.c in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F206 /* utun.c */; };
+		A1B2C3D4E5F600000000B20E /* utun.c in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F206 /* utun.c */; };
+		A1B2C3D4E5F600000000B20F /* LocalDaemonClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F208 /* LocalDaemonClient.swift */; };
+		A1B2C3D4E5F600000000B210 /* LocalDaemonClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F208 /* LocalDaemonClient.swift */; };
 		4E29B1C32BC1222C00824F53 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4E29B1C22BC1222C00824F53 /* InfoPlist.xcstrings */; };
 		4E5C5B942BA6367F00082DED /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4E5C5B932BA6367F00082DED /* PrivacyInfo.xcprivacy */; };
 		4E5C5B962BA636B300082DED /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4E5C5B952BA636B300082DED /* PrivacyInfo.xcprivacy */; };
@@ -212,6 +230,35 @@
 		6FFA5DA021958ECC0001E2F7 /* ErrorNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FFA5D9F21958ECC0001E2F7 /* ErrorNotifier.swift */; };
 		6FFA5DA42197085D0001E2F7 /* ActivateOnDemandOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FFA5DA32197085D0001E2F7 /* ActivateOnDemandOption.swift */; };
 		6FFACD2021E4D8D500E9A2A5 /* ParseError+WireGuardAppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FFACD1E21E4D89600E9A2A5 /* ParseError+WireGuardAppError.swift */; };
+		A1B2C3D4E5F600000000B001 /* MultiTunnelRoutingConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F001 /* MultiTunnelRoutingConfiguration.swift */; };
+		A1B2C3D4E5F600000000B002 /* MultiTunnelRoutingConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F001 /* MultiTunnelRoutingConfiguration.swift */; };
+		A1B2C3D4E5F600000000B003 /* MultiTunnelRoutingConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F001 /* MultiTunnelRoutingConfiguration.swift */; };
+		A1B2C3D4E5F600000000B004 /* MultiTunnelRoutingConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F001 /* MultiTunnelRoutingConfiguration.swift */; };
+		A1B2C3D4E5F600000000B005 /* MultiTunnelConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F002 /* MultiTunnelConfiguration.swift */; };
+		A1B2C3D4E5F600000000B006 /* MultiTunnelConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F002 /* MultiTunnelConfiguration.swift */; };
+		A1B2C3D4E5F600000000B007 /* MultiTunnelConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F002 /* MultiTunnelConfiguration.swift */; };
+		A1B2C3D4E5F600000000B008 /* MultiTunnelConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F002 /* MultiTunnelConfiguration.swift */; };
+		A1B2C3D4E5F600000000B009 /* IPPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F003 /* IPPacket.swift */; };
+		A1B2C3D4E5F600000000B00A /* IPPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F003 /* IPPacket.swift */; };
+		A1B2C3D4E5F600000000B00B /* DNSMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F004 /* DNSMessage.swift */; };
+		A1B2C3D4E5F600000000B00C /* DNSMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F004 /* DNSMessage.swift */; };
+		A1B2C3D4E5F600000000B00D /* MultiTunnelPacketRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F005 /* MultiTunnelPacketRouter.swift */; };
+		A1B2C3D4E5F600000000B00E /* MultiTunnelPacketRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F005 /* MultiTunnelPacketRouter.swift */; };
+		A1B2C3D4E5F600000000B00F /* MultiTunnelSettingsGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F006 /* MultiTunnelSettingsGenerator.swift */; };
+		A1B2C3D4E5F600000000B010 /* MultiTunnelSettingsGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F006 /* MultiTunnelSettingsGenerator.swift */; };
+		A1B2C3D4E5F600000000B011 /* MultiWireGuardAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F007 /* MultiWireGuardAdapter.swift */; };
+		A1B2C3D4E5F600000000B012 /* MultiWireGuardAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F007 /* MultiWireGuardAdapter.swift */; };
+		A1B2C3D4E5F600000000B013 /* DNSProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F008 /* DNSProxy.swift */; };
+		A1B2C3D4E5F600000000B014 /* DNSProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F008 /* DNSProxy.swift */; };
+		A1B2C3D4E5F600000000B015 /* SystemDNSResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F009 /* SystemDNSResolver.swift */; };
+		A1B2C3D4E5F600000000B016 /* SystemDNSResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F009 /* SystemDNSResolver.swift */; };
+		A1B2C3D4E5F600000000B017 /* system_dns.c in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F00A /* system_dns.c */; };
+		A1B2C3D4E5F600000000B018 /* system_dns.c in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F00A /* system_dns.c */; };
+		A1B2C3D4E5F600000000B101 /* RoutingProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F101 /* RoutingProfile.swift */; };
+		A1B2C3D4E5F600000000B102 /* RoutingProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F101 /* RoutingProfile.swift */; };
+		A1B2C3D4E5F600000000B103 /* RoutingProfileTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F102 /* RoutingProfileTableViewController.swift */; };
+		A1B2C3D4E5F600000000B104 /* RoutingProfileViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F103 /* RoutingProfileViewController.swift */; };
+		A1B2C3D4E5F600000000B105 /* AppRestrictionsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000F104 /* AppRestrictionsViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -289,6 +336,16 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1B2C3D4E5F600000000F302 /* MultiTunnelDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiTunnelDetailViewController.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F301 /* AppRestrictionLauncherStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRestrictionLauncherStore.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F201 /* MultiTunnelPacketTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiTunnelPacketTransport.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F202 /* MultiTunnelProfileDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiTunnelProfileDocument.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F203 /* UtunPacketTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtunPacketTransport.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F204 /* LocalNetworkSettingsApplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNetworkSettingsApplier.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F205 /* LocalDaemonProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDaemonProtocol.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F206 /* utun.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = utun.c; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F207 /* utun.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = utun.h; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F208 /* LocalDaemonClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDaemonClient.swift; sourceTree = "<group>"; };
 		4E29B1C22BC1222C00824F53 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = InfoPlist.xcstrings; path = Sources/WireGuardApp/InfoPlist.xcstrings; sourceTree = "<group>"; };
 		4E5C5B932BA6367F00082DED /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = Sources/WireGuardApp/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
 		4E5C5B952BA636B300082DED /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -432,6 +489,21 @@
 		6FFA5D9F21958ECC0001E2F7 /* ErrorNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorNotifier.swift; sourceTree = "<group>"; };
 		6FFA5DA32197085D0001E2F7 /* ActivateOnDemandOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivateOnDemandOption.swift; sourceTree = "<group>"; };
 		6FFACD1E21E4D89600E9A2A5 /* ParseError+WireGuardAppError.swift */ = {isa = PBXFileReference; indentWidth = 4; lastKnownFileType = sourcecode.swift; path = "ParseError+WireGuardAppError.swift"; sourceTree = "<group>"; tabWidth = 4; };
+		A1B2C3D4E5F600000000F001 /* MultiTunnelRoutingConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiTunnelRoutingConfiguration.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F002 /* MultiTunnelConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiTunnelConfiguration.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F003 /* IPPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPPacket.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F004 /* DNSMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DNSMessage.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F005 /* MultiTunnelPacketRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiTunnelPacketRouter.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F006 /* MultiTunnelSettingsGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiTunnelSettingsGenerator.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F007 /* MultiWireGuardAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiWireGuardAdapter.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F008 /* DNSProxy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DNSProxy.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F009 /* SystemDNSResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemDNSResolver.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F00A /* system_dns.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = system_dns.c; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F00B /* system_dns.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = system_dns.h; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F101 /* RoutingProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutingProfile.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F102 /* RoutingProfileTableViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutingProfileTableViewController.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F103 /* RoutingProfileViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutingProfileViewController.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000F104 /* AppRestrictionsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRestrictionsViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -479,16 +551,33 @@
 			children = (
 				5CC6A71B2EE8F866008D120D /* HandshakeFreshnessEvaluator.swift */,
 				585B104C2577E293004F691E /* Array+ConcurrentMap.swift */,
+				A1B2C3D4E5F600000000F301 /* AppRestrictionLauncherStore.swift */,
+				A1B2C3D4E5F600000000F004 /* DNSMessage.swift */,
+				A1B2C3D4E5F600000000F008 /* DNSProxy.swift */,
 				585B104D2577E293004F691E /* DNSResolver.swift */,
 				585B10482577E293004F691E /* DNSServer.swift */,
+				A1B2C3D4E5F600000000F204 /* LocalNetworkSettingsApplier.swift */,
+				A1B2C3D4E5F600000000F205 /* LocalDaemonProtocol.swift */,
 				585B10522577E293004F691E /* Endpoint.swift */,
 				585B10462577E293004F691E /* InterfaceConfiguration.swift */,
 				585B104E2577E293004F691E /* IPAddress+AddrInfo.swift */,
 				585B10512577E293004F691E /* IPAddressRange.swift */,
+				5F4541B121CBFAEE00994C13 /* String+ArrayConversion.swift */,
+				A1B2C3D4E5F600000000F003 /* IPPacket.swift */,
+				A1B2C3D4E5F600000000F002 /* MultiTunnelConfiguration.swift */,
+				A1B2C3D4E5F600000000F201 /* MultiTunnelPacketTransport.swift */,
+				A1B2C3D4E5F600000000F202 /* MultiTunnelProfileDocument.swift */,
+				A1B2C3D4E5F600000000F005 /* MultiTunnelPacketRouter.swift */,
+				A1B2C3D4E5F600000000F001 /* MultiTunnelRoutingConfiguration.swift */,
+				A1B2C3D4E5F600000000F006 /* MultiTunnelSettingsGenerator.swift */,
+				A1B2C3D4E5F600000000F007 /* MultiWireGuardAdapter.swift */,
 				585B10502577E293004F691E /* PacketTunnelSettingsGenerator.swift */,
 				585B10472577E293004F691E /* PeerConfiguration.swift */,
 				585B104F2577E293004F691E /* PrivateKey.swift */,
+				A1B2C3D4E5F600000000F009 /* SystemDNSResolver.swift */,
 				585B10492577E293004F691E /* TunnelConfiguration.swift */,
+				5F9696AF21CD7128008063FE /* TunnelConfiguration+WgQuickConfig.swift */,
+				A1B2C3D4E5F600000000F203 /* UtunPacketTransport.swift */,
 				585B104B2577E293004F691E /* WireGuardAdapter.swift */,
 			);
 			name = WireGuardKit;
@@ -501,6 +590,10 @@
 				585B10572577E293004F691E /* key.c */,
 				585B10552577E293004F691E /* key.h */,
 				585B10542577E293004F691E /* WireGuardKitC.h */,
+				A1B2C3D4E5F600000000F00A /* system_dns.c */,
+				A1B2C3D4E5F600000000F00B /* system_dns.h */,
+				A1B2C3D4E5F600000000F206 /* utun.c */,
+				A1B2C3D4E5F600000000F207 /* utun.h */,
 				585B10562577E293004F691E /* x25519.c */,
 				585B10592577E293004F691E /* x25519.h */,
 			);
@@ -533,6 +626,7 @@
 				6FDEF7E52185EFAF00D8FBF6 /* QRScanViewController.swift */,
 				6F628C40217F47DB003482A3 /* TunnelDetailTableViewController.swift */,
 				6FDEF805218725D200D8FBF6 /* SettingsTableViewController.swift */,
+				A1B2C3D4E5F600000000F102 /* RoutingProfileTableViewController.swift */,
 				6F7774DF217181B1006A79B3 /* MainViewController.swift */,
 				6F8F0D7622267C57000E8335 /* SSIDOptionEditTableViewController.swift */,
 				6F9B8A8D223398610041B9C4 /* SSIDOptionDetailTableViewController.swift */,
@@ -634,9 +728,7 @@
 		6F7774E6217201E0006A79B3 /* Model */ = {
 			isa = PBXGroup;
 			children = (
-				5F9696AF21CD7128008063FE /* TunnelConfiguration+WgQuickConfig.swift */,
 				6FFA5D942194454A0001E2F7 /* NETunnelProviderProtocol+Extension.swift */,
-				5F4541B121CBFAEE00994C13 /* String+ArrayConversion.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -645,6 +737,8 @@
 			isa = PBXGroup;
 			children = (
 				6F7774EE21722D97006A79B3 /* TunnelsManager.swift */,
+				A1B2C3D4E5F600000000F208 /* LocalDaemonClient.swift */,
+				A1B2C3D4E5F600000000F101 /* RoutingProfile.swift */,
 				6B707D8321F918D4000A8F73 /* TunnelConfiguration+UapiConfig.swift */,
 				6FFA5DA32197085D0001E2F7 /* ActivateOnDemandOption.swift */,
 				5F4541A821C451D100994C13 /* TunnelStatus.swift */,
@@ -705,9 +799,12 @@
 			children = (
 				6FBA104521D7EBFA0051C35F /* TunnelsListTableViewController.swift */,
 				6F4DD16D21DBEA0700690EAE /* ManageTunnelsRootViewController.swift */,
+				A1B2C3D4E5F600000000F302 /* MultiTunnelDetailViewController.swift */,
 				6FDB3C3A21DCF47400A0C0BF /* TunnelDetailTableViewController.swift */,
 				6FCD99A821E0E0C700BA4C82 /* ButtonedDetailViewController.swift */,
 				6FCD99B021E0EDA900BA4C82 /* TunnelEditViewController.swift */,
+				A1B2C3D4E5F600000000F103 /* RoutingProfileViewController.swift */,
+				A1B2C3D4E5F600000000F104 /* AppRestrictionsViewController.swift */,
 				6FDB6D12224A15BE00EE4BC3 /* LogViewController.swift */,
 				6FADE96A2254A6C200B838A4 /* UnusableTunnelDetailViewController.swift */,
 			);
@@ -1258,6 +1355,22 @@
 			buildActionMask = 2147483647;
 			files = (
 				6FF3527021C240160008484E /* ringlogger.c in Sources */,
+				A1B2C3D4E5F600000000B001 /* MultiTunnelRoutingConfiguration.swift in Sources */,
+				A1B2C3D4E5F600000000B005 /* MultiTunnelConfiguration.swift in Sources */,
+				A1B2C3D4E5F600000000B201 /* MultiTunnelPacketTransport.swift in Sources */,
+				A1B2C3D4E5F600000000B203 /* MultiTunnelProfileDocument.swift in Sources */,
+				A1B2C3D4E5F600000000B205 /* LocalDaemonProtocol.swift in Sources */,
+				A1B2C3D4E5F600000000B207 /* UtunPacketTransport.swift in Sources */,
+				A1B2C3D4E5F600000000B209 /* LocalNetworkSettingsApplier.swift in Sources */,
+				A1B2C3D4E5F600000000B20D /* utun.c in Sources */,
+				A1B2C3D4E5F600000000B009 /* IPPacket.swift in Sources */,
+				A1B2C3D4E5F600000000B00B /* DNSMessage.swift in Sources */,
+				A1B2C3D4E5F600000000B00D /* MultiTunnelPacketRouter.swift in Sources */,
+				A1B2C3D4E5F600000000B00F /* MultiTunnelSettingsGenerator.swift in Sources */,
+				A1B2C3D4E5F600000000B011 /* MultiWireGuardAdapter.swift in Sources */,
+				A1B2C3D4E5F600000000B013 /* DNSProxy.swift in Sources */,
+				A1B2C3D4E5F600000000B015 /* SystemDNSResolver.swift in Sources */,
+				A1B2C3D4E5F600000000B017 /* system_dns.c in Sources */,
 				585B106F2577E294004F691E /* WireGuardAdapter.swift in Sources */,
 				6FF3527121C240160008484E /* Logger.swift in Sources */,
 				6F5A2B4621AFDED40081EDD8 /* FileManager+Extension.swift in Sources */,
@@ -1297,6 +1410,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				58233BD02591F842002060A8 /* NotificationToken.swift in Sources */,
+				A1B2C3D4E5F600000000B002 /* MultiTunnelRoutingConfiguration.swift in Sources */,
+				A1B2C3D4E5F600000000B006 /* MultiTunnelConfiguration.swift in Sources */,
+				A1B2C3D4E5F600000000B203 /* MultiTunnelProfileDocument.swift in Sources */,
+				A1B2C3D4E5F600000000B20B /* LocalDaemonProtocol.swift in Sources */,
+				A1B2C3D4E5F600000000B20F /* LocalDaemonClient.swift in Sources */,
+				A1B2C3D4E5F600000000B101 /* RoutingProfile.swift in Sources */,
+				A1B2C3D4E5F600000000B301 /* AppRestrictionLauncherStore.swift in Sources */,
+				A1B2C3D4E5F600000000B302 /* MultiTunnelDetailViewController.swift in Sources */,
+				A1B2C3D4E5F600000000B104 /* RoutingProfileViewController.swift in Sources */,
+				A1B2C3D4E5F600000000B105 /* AppRestrictionsViewController.swift in Sources */,
 				6FBA101521D613F90051C35F /* Application.swift in Sources */,
 				6FB1BDCC21D50F5300A991BF /* TunnelsManager.swift in Sources */,
 				6F8F0D7222258153000E8335 /* ActivateOnDemandViewModel.swift in Sources */,
@@ -1373,6 +1496,22 @@
 			buildActionMask = 2147483647;
 			files = (
 				6FB1BDB321D4F55700A991BF /* ErrorNotifier.swift in Sources */,
+				A1B2C3D4E5F600000000B003 /* MultiTunnelRoutingConfiguration.swift in Sources */,
+				A1B2C3D4E5F600000000B007 /* MultiTunnelConfiguration.swift in Sources */,
+				A1B2C3D4E5F600000000B202 /* MultiTunnelPacketTransport.swift in Sources */,
+				A1B2C3D4E5F600000000B204 /* MultiTunnelProfileDocument.swift in Sources */,
+				A1B2C3D4E5F600000000B206 /* LocalDaemonProtocol.swift in Sources */,
+				A1B2C3D4E5F600000000B208 /* UtunPacketTransport.swift in Sources */,
+				A1B2C3D4E5F600000000B20A /* LocalNetworkSettingsApplier.swift in Sources */,
+				A1B2C3D4E5F600000000B20E /* utun.c in Sources */,
+				A1B2C3D4E5F600000000B00A /* IPPacket.swift in Sources */,
+				A1B2C3D4E5F600000000B00C /* DNSMessage.swift in Sources */,
+				A1B2C3D4E5F600000000B00E /* MultiTunnelPacketRouter.swift in Sources */,
+				A1B2C3D4E5F600000000B010 /* MultiTunnelSettingsGenerator.swift in Sources */,
+				A1B2C3D4E5F600000000B012 /* MultiWireGuardAdapter.swift in Sources */,
+				A1B2C3D4E5F600000000B014 /* DNSProxy.swift in Sources */,
+				A1B2C3D4E5F600000000B016 /* SystemDNSResolver.swift in Sources */,
+				A1B2C3D4E5F600000000B018 /* system_dns.c in Sources */,
 				585B10712577E294004F691E /* WireGuardAdapter.swift in Sources */,
 				6FB1BDA221D4F53300A991BF /* ringlogger.c in Sources */,
 				6B5C5E2A220A48D30024272E /* Keychain.swift in Sources */,
@@ -1404,6 +1543,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				6FE1765A21C90E87002690EA /* LocalizationHelper.swift in Sources */,
+				A1B2C3D4E5F600000000B004 /* MultiTunnelRoutingConfiguration.swift in Sources */,
+				A1B2C3D4E5F600000000B008 /* MultiTunnelConfiguration.swift in Sources */,
+				A1B2C3D4E5F600000000B204 /* MultiTunnelProfileDocument.swift in Sources */,
+				A1B2C3D4E5F600000000B206 /* LocalDaemonProtocol.swift in Sources */,
+				A1B2C3D4E5F600000000B20C /* LocalDaemonProtocol.swift in Sources */,
+				A1B2C3D4E5F600000000B210 /* LocalDaemonClient.swift in Sources */,
+				A1B2C3D4E5F600000000B102 /* RoutingProfile.swift in Sources */,
+				A1B2C3D4E5F600000000B103 /* RoutingProfileTableViewController.swift in Sources */,
 				6F29A94722787B1600DC6A6B /* QuickActionItem.swift in Sources */,
 				585B105A2577E293004F691E /* InterfaceConfiguration.swift in Sources */,
 				6FF3527221C2616C0008484E /* ringlogger.c in Sources */,
@@ -1562,6 +1709,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Sources/WireGuardApp/UI/macOS/LoginItemHelper/LoginItemHelper.entitlements;
 				CODE_SIGN_IDENTITY = "Mac Developer";
+				DEVELOPMENT_TEAM = 342MA93J93;
 				INFOPLIST_FILE = Sources/WireGuardApp/UI/macOS/LoginItemHelper/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).login-item-helper";
 				PRODUCT_NAME = WireGuardLoginItemHelper;
@@ -1575,6 +1723,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Sources/WireGuardApp/UI/macOS/LoginItemHelper/LoginItemHelper.entitlements;
 				CODE_SIGN_IDENTITY = "Mac Developer";
+				DEVELOPMENT_TEAM = 342MA93J93;
 				INFOPLIST_FILE = Sources/WireGuardApp/UI/macOS/LoginItemHelper/Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).login-item-helper";
 				PRODUCT_NAME = WireGuardLoginItemHelper;
@@ -1590,6 +1739,7 @@
 				CODE_SIGN_ENTITLEMENTS = Sources/WireGuardApp/UI/macOS/WireGuard.entitlements;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = 342MA93J93;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Sources/WireGuardApp/UI/macOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = AmneziaWG;
@@ -1598,7 +1748,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.amnezia.awg;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -1612,6 +1762,7 @@
 				CODE_SIGN_ENTITLEMENTS = Sources/WireGuardApp/UI/macOS/WireGuard.entitlements;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = 342MA93J93;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Sources/WireGuardApp/UI/macOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = AmneziaWG;
@@ -1620,7 +1771,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.amnezia.awg;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -1633,6 +1784,7 @@
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
 				CODE_SIGN_ENTITLEMENTS = Sources/WireGuardNetworkExtension/WireGuardNetworkExtension_macOS.entitlements;
 				CODE_SIGN_IDENTITY = "Mac Developer";
+				DEVELOPMENT_TEAM = 342MA93J93;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Sources/WireGuardNetworkExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1656,6 +1808,7 @@
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
 				CODE_SIGN_ENTITLEMENTS = Sources/WireGuardNetworkExtension/WireGuardNetworkExtension_macOS.entitlements;
 				CODE_SIGN_IDENTITY = "Mac Developer";
+				DEVELOPMENT_TEAM = 342MA93J93;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Sources/WireGuardNetworkExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
