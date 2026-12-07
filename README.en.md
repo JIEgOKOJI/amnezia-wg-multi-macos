@@ -150,7 +150,7 @@ The **Default DNS** field accepts a comma-separated server list. The adjacent se
 
 The daemon assigns a separate group to the process, inherited by its children. `pf` allows the group to reach only addresses routed through its assigned tunnel, and only while that tunnel has a fresh handshake. If the global default route uses another tunnel, that default is blocked for the restricted app: it cannot use another backend through the shared `utun`. Dynamic domain routes are enforced in the same way as static routes.
 
-Limitations: the app must be started through AmneziaWG; system-launched XPC services, the system resolver, and ICMP may not be covered. In particular, a browser's networking processes may be started separately by the system.
+Limitations: the app must be started through AmneziaWG; system-launched XPC services, the system resolver, and ICMP may not be covered. In particular, a browser's networking processes may be started separately by the system. For Telegram, select **Settings → Advanced → Connection type → No proxy**: its Web Proxy uses the system WebKit Networking process with a different group and can bypass the restriction.
 
 ## Kill switch and network recovery
 
